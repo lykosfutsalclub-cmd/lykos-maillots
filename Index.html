@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <?!= include('Style'); ?>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <div style="text-align: center; margin-bottom: 20px;"><img src="https://i.imgur.com/R13E634.png" alt="Logo Lykos Futsal Club" style="max-width: 150px; height: auto;"></div>
+      <h1>CHOIX FORMULE ET ÉQUIPEMENT</h1>
+      <p><strong>Complète tous les champs, écris ton nom, choisis un numéro puis clique sur "Réserver le numéro".</strong></p>
+      
+      <div class="input-container">
+        <div class="input-row">
+          <div class="input-group">
+            <label for="prenom">Prénom</label>
+            <input type="text" id="prenom" placeholder="Ton prénom">
+          </div>
+          <div class="input-group">
+            <label for="nom">Nom</label>
+            <input type="text" id="nom" placeholder="Ton nom de famille">
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-group">
+            <label for="formuleChoice">Formule</label>
+            <select id="formuleChoice">
+              <option value="" disabled selected>-- Choisissez --</option>
+              <option value="Formule 1 - Nouveau joueur">Formule 1 : Nouveau joueur (170,00€)</option>
+              <option value="Formule 2 - Renouvellement">Formule 2 : Renouvellement (170,00€)</option>
+              <option value="Formule 3 - Loisirs">Formule 3 : Loisirs (80,00€)</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="flocageChoice">Choix du Flocage</label>
+            <select id="flocageChoice">
+              <option value="" disabled selected>-- Remplissez Nom/Prénom --</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-group">
+            <label for="tailleHaut">Taille Haut</label>
+            <select id="tailleHaut">
+              <option value="" disabled selected>-- Choisissez --</option>
+              <option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="tailleBas">Taille Bas</label>
+            <select id="tailleBas">
+              <option value="" disabled selected>-- Choisissez --</option>
+              <option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="pointure">Pointure</label>
+            <select id="pointure">
+              <option value="" disabled selected>-- Choisissez --</option>
+              <option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option>
+              <option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-area" style="text-align:center; margin-top:20px;">
+        <button id="submitButton" onclick="submitChoice()">Réserver le numéro</button>
+      </div>
+      <div id="status-message"></div>
+
+      <div class="grid-header">
+        <h2>Choisissez un numéro disponible :</h2>
+        <button id="refreshButton" onclick="refreshGrid()" title="Actualiser la liste des numéros">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+      </div>
+      <div id="number-grid"><div class="loader">Chargement...</div></div>
+      
+      <footer><p>Lykos Futsal Club</p></footer>
+    </div>
+
+    <script>
+      let selectedNumber = null;
+
+      function updateFlocageOptions() {
+        const nom = document.getElementById('nom').value.trim().toUpperCase();
+        const prenom = document.getElementById('prenom').value.trim();
+        const flocageSelect = document.getElementById('flocageChoice');
+        const currentValue = flocageSelect.value;
+        flocageSelect.innerHTML = '<option value="" disabled selected>-- Choisissez --</option>';
+        if (nom) { flocageSelect.innerHTML += `<option value="${nom}">${nom}</option>`; }
+        if (prenom) { flocageSelect.innerHTML += `<option value="${prenom}">${prenom}</option>`; }
+        if (currentValue === nom || currentValue === prenom) { flocageSelect.value = currentValue; }
+      }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('formuleChoice').addEventListener('change', handleFormuleChange);
+        document.getElementById('nom').addEventListener('input', updateFlocageOptions);
+        document.getElementById('prenom').addEventListener('input', updateFlocageOptions);
+        handleFormuleChange();
+        refreshGrid();
+      });
+
+      function refreshGrid() {
+        const grid = document.getElementById('number-grid');
+        const refreshButtonIcon = document.querySelector('#refreshButton i');
+        grid.innerHTML = '<div class="loader">Chargement...</div>';
+        if(refreshButtonIcon) refreshButtonIcon.classList.add('fa-spin');
+        google.script.run
+          .withSuccessHandler(function(statuses) {
+            updateGrid(statuses);
+            if(refreshButtonIcon) refreshButtonIcon.classList.remove('fa-spin');
+          })
+          .getNumbersStatus();
+      }
+
+      function handleFormuleChange() {
+        const selectedFormule = document.getElementById('formuleChoice').value;
+        const groupeTailleBas = document.getElementById('tailleBas').parentElement;
+        const groupePointure = document.getElementById('pointure').parentElement;
+        if (selectedFormule.indexOf('Loisirs') !== -1) {
+          groupeTailleBas.style.display = 'none';
+          groupePointure.style.display = 'none';
+        } else {
+          groupeTailleBas.style.display = 'flex';
+          groupePointure.style.display = 'flex';
+        }
+      }
+
+      function updateGrid(statuses) {
+        const grid = document.getElementById('number-grid');
+        grid.innerHTML = '';
+        if (!statuses || statuses.length === 0) {
+          grid.innerHTML = '<p style="text-align:center;">Aucun numéro disponible pour le moment.</p>';
+          return;
+        }
+        statuses.forEach(item => {
+          const numberDiv = document.createElement('div');
+          numberDiv.className = 'number-item';
+          numberDiv.dataset.number = item.number;
+          const numberSpan = document.createElement('span');
+          numberSpan.className = 'number';
+          numberSpan.textContent = item.number;
+          numberDiv.appendChild(numberSpan);
+          if (item.status === 'Pris') {
+            numberDiv.classList.add('taken');
+            const playerSpan = document.createElement('span');
+            playerSpan.className = 'player-name';
+            playerSpan.textContent = item.player;
+            numberDiv.appendChild(playerSpan);
+          } else {
+            numberDiv.classList.add('available');
+            numberDiv.onclick = function() { selectNumber(this); };
+          }
+          grid.appendChild(numberDiv);
+        });
+      }
+      
+      function selectNumber(element) {
+        const previouslySelected = document.querySelector('.number-item.selected');
+        if (previouslySelected) { previouslySelected.classList.remove('selected'); }
+        element.classList.add('selected');
+        selectedNumber = element.dataset.number;
+      }
+
+      function submitChoice() {
+        const nomValue = document.getElementById('nom').value;
+        const prenomValue = document.getElementById('prenom').value;
+        const flocageValue = document.getElementById('flocageChoice').value;
+        const formuleValue = document.getElementById('formuleChoice').value;
+        const tailleHautValue = document.getElementById('tailleHaut').value;
+        const tailleBasValue = document.getElementById('tailleBas').value;
+        const pointureValue = document.getElementById('pointure').value;
+        const messageDiv = document.getElementById('status-message');
+        
+        let isFormValid = false;
+        if (formuleValue.indexOf('Loisirs') !== -1) {
+          if (nomValue.trim() && prenomValue.trim() && flocageValue && formuleValue && tailleHautValue && selectedNumber) { isFormValid = true; }
+        } else {
+          if (nomValue.trim() && prenomValue.trim() && flocageValue && formuleValue && tailleHautValue && tailleBasValue && pointureValue && selectedNumber) { isFormValid = true; }
+        }
+
+        if (!isFormValid) {
+          messageDiv.textContent = 'Erreur : Complète tous les champs et choisis un numéro';
+          messageDiv.className = 'error';
+          messageDiv.style.display = 'block';
+          return;
+        }
+
+        document.getElementById('submitButton').disabled = true;
+        messageDiv.textContent = 'Enregistrement en cours...';
+        messageDiv.className = '';
+        messageDiv.style.display = 'block';
+        
+        const finalInfo = { 
+          nom: nomValue, prenom: prenomValue, flocage: flocageValue,
+          formule: formuleValue, tailleHaut: tailleHautValue,
+          tailleBas: (formuleValue.indexOf('Loisirs') !== -1) ? 'N/A' : tailleBasValue,
+          pointure: (formuleValue.indexOf('Loisirs') !== -1) ? 'N/A' : pointureValue,
+          number: selectedNumber 
+        };
+        google.script.run.withSuccessHandler(processResult).registerNumber(finalInfo);
+      }
+
+      function processResult(response) {
+        const messageDiv = document.getElementById('status-message');
+        const submitArea = document.querySelector('.submit-area');
+        
+        if (response.success) {
+          submitArea.innerHTML = '';
+          refreshGrid();
+          
+          const formuleChoisie = response.formule;
+          var htmlContent = response.message;
+
+          // TODO Gabriel : remplace ce lien par ton vrai lien SumUp pour la formule Loisirs (80€)
+          var lienPaiement = "";
+          if (formuleChoisie.indexOf("Loisirs") !== -1) {
+            lienPaiement = "https://pay.sumup.com/b2c/REMPLACE_MOI_80E";
+          } else {
+            lienPaiement = "https://pay.sumup.com/b2c/QDQ9Z0DA"; // 170€, valable pour Nouveau joueur et Renouvellement
+          }
+
+          htmlContent += '<br><br><div style="text-align:center;">Pour payer par carte, voici le lien de paiement :<br>' +
+                         '<a href="' + lienPaiement + '" target="_blank" class="payment-button">Payer ma licence</a></div>';
+          htmlContent += '<br><div class="payment-option"><h3>Ou par virement</h3><p>Voici le RIB :<br><strong>FR1220041010082622329X02994 BIC : PSSTFRPPMAR</strong><br>Titulaire : LYKOS FUTSAL CLUB</p></div>';
+          
+          messageDiv.innerHTML = htmlContent;
+          messageDiv.className = 'success';
+        } else {
+          messageDiv.textContent = response.message;
+          messageDiv.className = 'error';
+          document.getElementById('submitButton').disabled = false;
+        }
+        messageDiv.style.display = 'block';
+      }
+    </script>
+  </body>
+</html>

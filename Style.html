@@ -1,0 +1,63 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;700&display=swap');
+  :root {
+    --bleu-lykos: #14288c; --gris-fond: #f0f2f5; --gris-dispo: #e9ecef;
+    --gris-dispo-bord: #dee2e6; --gris-pris: #6c757d; --blanc: #ffffff;
+    --police-titre: 'Bebas Neue', sans-serif; --police-corps: 'Montserrat', sans-serif;
+  }
+  body { font-family: var(--police-corps); background-color: var(--gris-fond); color: #333; margin: 0; padding: 20px; }
+  .container { max-width: 900px; margin: 0 auto; background: var(--blanc); padding: 20px 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+  h1 { font-family: var(--police-titre); color: var(--bleu-lykos); text-align: center; font-size: 3em; letter-spacing: 1.5px; }
+  p { text-align: center; color: #555; }
+  
+  .input-container { display: flex; flex-direction: column; gap: 15px; margin: 20px 0; }
+  .input-row { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; }
+  
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1;
+    min-width: 220px;
+  }
+  .input-group label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 5px;
+  }
+  .input-group select, .input-group input {
+    width: 100%;
+    box-sizing: border-box; /* Important pour que le padding ne casse pas la largeur */
+    padding: 10px; 
+    border: 1px solid #ccc; 
+    border-radius: 4px; 
+    font-size: 16px; 
+    font-family: var(--police-corps);
+  }
+  
+  #submitButton { padding: 10px 20px; background-color: var(--bleu-lykos); color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+  .grid-header { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; margin-bottom: 15px; border-bottom: 2px solid var(--gris-dispo-bord); padding-bottom: 10px; }
+  .grid-header h2 { margin: 0; font-size: 1.2em; color: #555; }
+  #refreshButton { background: white; border: 1px solid var(--gris-dispo-bord); border-radius: 5px; font-size: 1.1em; color: var(--bleu-lykos); cursor: pointer; padding: 5px 10px; line-height: 1; transition: all 0.2s; }
+  #refreshButton:hover { transform: scale(1.1) rotate(180deg); border-color: var(--bleu-lykos); }
+  .fa-spin { animation: fa-spin 1s infinite linear; }
+  @keyframes fa-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  #number-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 15px; }
+  .number-item { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 90px; border-radius: 6px; cursor: pointer; transition: all 0.2s ease-out; border: 2px solid transparent; }
+  .number { font-family: var(--police-titre); font-size: 42px; line-height: 1; font-weight: bold; }
+  .player-name { font-size: 12px; font-weight: 700; margin-top: 4px; }
+  .number-item.available { background-color: var(--gris-dispo); border-color: var(--gris-dispo-bord); }
+  .number-item.available .number { color: var(--bleu-lykos); }
+  .number-item.available:hover { transform: translateY(-3px); border-color: var(--bleu-lykos); }
+  .number-item.selected { transform: translateY(-3px); border-color: var(--bleu-lykos); background-color: var(--bleu-lykos); }
+  .number-item.selected .number, .number-item.selected .player-name { color: var(--blanc); }
+  .number-item.taken { background-color: var(--gris-pris); color: var(--blanc); cursor: not-allowed; }
+  .number-item.taken .number { text-decoration: line-through; }
+  #status-message { text-align: center; font-weight: bold; padding: 15px; border-radius: 4px; min-height: 20px; margin-top: 20px; }
+  .success { background-color: #e8f5e9; color: #2e7d32; }
+  .error { background-color: #ffebee; color: #c62828; }
+  .payment-button { display: inline-block; margin-top: 10px; padding: 12px 24px; background-color: #2cbdae; color: white; text-decoration: none; font-weight: bold; border-radius: 8px; }
+  .payment-option { border: 1px solid #dee2e6; border-radius: 8px; padding: 15px; margin-top: 10px; }
+  .payment-option h3 { margin-top: 0; color: var(--bleu-lykos); }
+</style>
